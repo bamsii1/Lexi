@@ -17,6 +17,26 @@ jobs:
           java-version: 17
       - run: npm install
       - run: npx cap add android
+      - name: Widget (ana ekran)
+        run: |
+          D=android/app/src/main
+          mkdir -p $D/res/xml $D/res/layout $D/res/drawable $D/res/values
+          cp native/java/*.java $D/java/com/efwords/app/
+          cp native/res/layout/*.xml $D/res/layout/
+          cp native/res/drawable/*.xml $D/res/drawable/
+          cp native/res/xml/*.xml $D/res/xml/
+          cp native/res/values/*.xml $D/res/values/
+          python3 native/patch_manifest.py
+          cat $D/AndroidManifest.xml
+      - name: Bildirim ikonu
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp extra/ic_stat_lexi.png android/app/src/main/res/drawable/ic_stat_lexi.png
+      - name: Android TTS izni (queries)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q TTS_SERVICE $M || sed -i 's#</manifest>#    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n</manifest>#' $M
+          cat $M
       - name: Ikonlari uret
         continue-on-error: true
         run: |
