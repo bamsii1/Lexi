@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
 import org.json.JSONArray;
@@ -21,8 +22,26 @@ public class LexiWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         for (int id : ids) {
-            update(context, manager, id);
+            update(context, manager, id, true);
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle newOptions) {
+        super.onAppWidgetOptionsChanged(context, manager, id, newOptions);
+        // Boyut degisince ayni kelime kalir, sadece yerlesim degisir
+        update(context, manager, id, false);
+    }
+
+    @Override
+    public void onDeleted(Context context, int[] ids) {
+        super.onDeleted(context, ids);
+        SharedPreferences.Editor e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        for (int id : ids) {
+            e.remove("last_" + id);
+            e.remove("cur_" + id);
+        }
+        e.apply();
     }
 
     @Override
@@ -37,38 +56,67 @@ public class LexiWidgetProvider extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, LexiWidgetProvider.class));
         for (int id : ids) {
-            update(context, manager, id);
+            update(context, manager, id, true);
         }
     }
 
-    static void update(Context c, AppWidgetManager manager, int id) {
+    static int pickLayout(AppWidgetManager manager, int id) {
+        int w = 250;
+        int h = 110;
+        Bundle o = manager.getAppWidgetOptions(id);
+        if (o != null) {
+            w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
+            h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110);
+        }
+        if (w <= 0) w = 250;
+        if (h <= 0) h = 110;
+        if (h < 80 || w < 110) return R.layout.widget_lexi_mini;
+        if (h < 100 || w < 200) return R.layout.widget_lexi_compact;
+        return R.layout.widget_lexi;
+    }
+
+    static void update(Context c, AppWidgetManager manager, int id, boolean fresh) {
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String en = "Lexi";
         String tr = "Kelimeler i\u00e7in uygulamay\u0131 bir kez a\u00e7";
         String note = "";
         try {
-            JSONArray a = new JSONArray(p.getString("words", "[]"));
-            if (a.length() > 0) {
-                int last = p.getInt("last_" + id, -1);
-                int i = new Random().nextInt(a.length());
-                if (a.length() > 1 && i == last) {
-                    i = (i + 1) % a.length();
-                }
-                p.edit().putInt("last_" + id, i).apply();
-                JSONObject o = a.getJSONObject(i);
+            String cur = p.getString("cur_" + id, "");
+            if (!fresh && !cur.isEmpty()) {
+                JSONObject o = new JSONObject(cur);
                 en = o.optString("en", "");
                 tr = o.optString("tr", "");
                 note = o.optString("n", "");
+            } else {
+                JSONArray a = new JSONArray(p.getString("words", "[]"));
+                if (a.length() > 0) {
+                    int last = p.getInt("last_" + id, -1);
+                    int i = new Random().nextInt(a.length());
+                    if (a.length() > 1 && i == last) {
+                        i = (i + 1) % a.length();
+                    }
+                    JSONObject o = a.getJSONObject(i);
+                    en = o.optString("en", "");
+                    tr = o.optString("tr", "");
+                    note = o.optString("n", "");
+                    JSONObject s = new JSONObject();
+                    s.put("en", en);
+                    s.put("tr", tr);
+                    s.put("n", note);
+                    p.edit().putInt("last_" + id, i).putString("cur_" + id, s.toString()).apply();
+                }
             }
         } catch (Exception e) {
             // bozuk veri: varsayilan metin gosterilir
         }
 
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_lexi);
+        int layout = pickLayout(manager, id);
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         v.setTextViewText(R.id.w_en, en);
         v.setTextViewText(R.id.w_tr, tr);
         v.setTextViewText(R.id.w_note, note);
-        v.setViewVisibility(R.id.w_note, note.isEmpty() ? View.GONE : View.VISIBLE);
+        boolean showNote = layout == R.layout.widget_lexi && !note.isEmpty();
+        v.setViewVisibility(R.id.w_note, showNote ? View.VISIBLE : View.GONE);
 
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 23) {

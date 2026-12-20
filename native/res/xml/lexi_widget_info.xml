@@ -4,6 +4,8 @@
     android:initialLayout="@layout/widget_lexi"
     android:minWidth="250dp"
     android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
     android:previewLayout="@layout/widget_lexi"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="2"
