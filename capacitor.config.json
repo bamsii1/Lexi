@@ -1,1 +1,1 @@
-{"appId":"com.efwords.app","appName":"EF Words","webDir":"www","backgroundColor":"#0b0b10"}
+{"appId": "com.efwords.app", "appName": "Lexi", "webDir": "www", "backgroundColor": "#0b0b10", "plugins": {"LocalNotifications": {"smallIcon": "ic_stat_lexi", "iconColor": "#8b5cf6"}}}
