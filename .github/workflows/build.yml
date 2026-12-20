@@ -43,6 +43,10 @@ jobs:
           npm install --no-save @capacitor/assets@3
           npx capacitor-assets generate --android --iconBackgroundColor '#0b0b10' --iconBackgroundColorDark '#0b0b10'
       - run: npx cap sync android
+      - name: Sabit imza anahtari
+        run: |
+          mkdir -p ~/.android
+          cp keystore/debug.keystore ~/.android/debug.keystore
       - run: chmod +x android/gradlew
       - run: ./gradlew assembleDebug
         working-directory: android
