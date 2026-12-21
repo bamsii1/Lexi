@@ -861,8 +861,8 @@ function Splash({name,onDone}){
 useEffect(()=>{const t=setTimeout(onDone,3300);return()=>clearTimeout(t)},[]);
 return html`<div class="splash" onClick=${onDone}><div class="sg"></div><div class="stx"><div class="sh">Hoş geldin,</div><div class="sn gt">${name}</div></div></div>`}
 function App(){
-const[s0]=useState(ld);const[user,setUser]=useState(s0.user||[]);const[prog,setProg]=useState(s0.prog||{});const[theme,setTheme]=useState(s0.theme||'dark');const[dir,setDir]=useState(s0.dir||'en');const[tab,setTab]=useState('cards');const[edit,setEdit]=useState(null);const[cs,setCs]=useState(s0.cs||{f:'Tümü',q:null,pos:0});const[nt,setNt]=useState(s0.nt||{on:false,every:3,qs:23,qe:8,pool:'Tümü'});const[nOpen,setNOpen]=useState(false);const[nMsg,setNMsg]=useState('');const allRef=useRef([]);const[name,setName]=useState(s0.name||'');const[wd,setWd]=useState(!!s0.wd);const openRef=useRef(null);
-useEffect(()=>{try{localStorage.setItem('efv1',JSON.stringify({user,prog,theme,dir,cs,nt,name,wd}))}catch(e){}},[user,prog,theme,dir,cs,nt,name,wd]);
+const[s0]=useState(ld);const[user,setUser]=useState(s0.user||[]);const[prog,setProg]=useState(s0.prog||{});const[theme,setTheme]=useState(s0.theme||'dark');const[dir,setDir]=useState(s0.dir||'en');const[tab,setTab]=useState('cards');const[edit,setEdit]=useState(null);const[cs,setCs]=useState(s0.cs||{f:'Tümü',q:null,pos:0});const[nt,setNt]=useState(s0.nt||{on:false,every:3,qs:23,qe:8,pool:'Tümü'});const[nOpen,setNOpen]=useState(false);const[nMsg,setNMsg]=useState('');const allRef=useRef([]);const[name,setName]=useState(s0.name||'');const[wd,setWd]=useState(false);const openRef=useRef(null);
+useEffect(()=>{try{localStorage.setItem('efv1',JSON.stringify({user,prog,theme,dir,cs,nt,name}))}catch(e){}},[user,prog,theme,dir,cs,nt,name]);
 useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);
 const all=useMemo(()=>base.map(w=>({...w,status:prog[w.id]||'new'})).concat(user),[user,prog]);
 const cats=useMemo(()=>[...new Set(all.map(w=>w.category))],[all]);
@@ -871,7 +871,7 @@ openRef.current=wid=>{const a=allRef.current;const i=a.findIndex(w=>w.id==wid);i
 useEffect(()=>{const L=LN();let h=null;try{if(L&&L.addListener){const p=L.addListener('localNotificationActionPerformed',ev=>{try{const x=ev&&ev.notification&&ev.notification.extra;if(x&&x.wid&&openRef.current)openRef.current(x.wid)}catch(e){}});Promise.resolve(p).then(r=>{h=r}).catch(()=>{})}}catch(e){}return()=>{try{h&&h.remove&&h.remove()}catch(e){}}},[]);
 useEffect(()=>{let ok=true;plan(allRef.current,nt,name).then(r=>{if(ok)setNMsg(r)});return()=>{ok=false}},[JSON.stringify(nt),user.length,name]);
 useEffect(()=>{syncW(allRef.current,false)},[user.length]);
-useEffect(()=>{const f=()=>{if(!document.hidden)return;if(nt.on)plan(allRef.current,nt,name);syncW(allRef.current,true)};document.addEventListener('visibilitychange',f);return()=>document.removeEventListener('visibilitychange',f)},[JSON.stringify(nt),name]);
+useEffect(()=>{const f=()=>{if(!document.hidden)return;if(nt.on)plan(allRef.current,nt,name);syncW(allRef.current,false)};document.addEventListener('visibilitychange',f);return()=>document.removeEventListener('visibilitychange',f)},[JSON.stringify(nt),name]);
 const setSt=(id,s)=>id[0]=='u'?setUser(u=>u.map(x=>x.id==id?{...x,status:s}:x)):setProg(p=>({...p,[id]:s}));
 const T=[['cards','Kartlar','cards'],['lib','Kütüphane','book'],['add','Ekle','plus'],['quiz','Test','quiz']];
 if(!name)return html`<${Intro} onName=${setName}/>`;

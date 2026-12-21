@@ -21,8 +21,9 @@ public class LexiWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+        // Sistem ne zaman guncelleme isterse istesin mevcut kelime korunur
         for (int id : ids) {
-            update(context, manager, id, true);
+            update(context, manager, id, false);
         }
     }
 
@@ -57,6 +58,15 @@ public class LexiWidgetProvider extends AppWidgetProvider {
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, LexiWidgetProvider.class));
         for (int id : ids) {
             update(context, manager, id, true);
+        }
+    }
+
+    // Kelime listesi degisince: gosterilen kelimeler korunur, bos olanlara kelime konur
+    static void syncAll(Context context) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, LexiWidgetProvider.class));
+        for (int id : ids) {
+            update(context, manager, id, false);
         }
     }
 

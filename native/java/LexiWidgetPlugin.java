@@ -20,12 +20,8 @@ public class LexiWidgetPlugin extends Plugin {
         }
         Context c = getContext();
         SharedPreferences p = c.getSharedPreferences(LexiWidgetProvider.PREFS, Context.MODE_PRIVATE);
-        boolean first = p.getString("words", "").isEmpty();
         p.edit().putString("words", arr.toString()).apply();
-        Boolean refresh = call.getBoolean("refresh", true);
-        if (first || (refresh != null && refresh)) {
-            LexiWidgetProvider.refreshAll(c);
-        }
+        LexiWidgetProvider.syncAll(c);
         call.resolve();
     }
 }
