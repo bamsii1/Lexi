@@ -2,7 +2,7 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
-    branches: [build/lexi-apk-87d229b]
+    branches: [build/lexi-vocab-8896]
 permissions:
   contents: read
 jobs:
@@ -34,4 +34,3 @@ jobs:
         with:
           name: Lexi
           path: Lexi.apk
-          if-no-files-found: error

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { lab } from "./words.ts";
 import { Ic, html } from "./ui.ts";
 import { poolOf } from "./words.ts";
@@ -24,6 +24,8 @@ function Library({
   const [io, setIo] = useState("");
   const [msg, setMsg] = useState("");
   const sts = ["Tümü", "Kendi Eklediklerim", "Öğrendiklerim", "Zorlandıklarım"];
+  const [limit,more]=useState(60);
+  useEffect(()=>more(60),[fc,fs,qs]);
   const list = poolOf(all, fc).filter(
     (w) =>
       (fs == "Tümü" ||
@@ -90,7 +92,7 @@ function Library({
         }}
     /></label>
     <div class="text-xs mu">${list.length} kelime</div>
-    ${list.map(
+    ${list.slice(0,limit).map(
       (w) =>
         html`<div key=${w.id} class="cd p-3 flex flex-col gap-1">
           <div class="flex justify-between items-start gap-2">
@@ -147,6 +149,7 @@ function Library({
           </div>
         </div>`,
     )}
+    ${list.length>limit&&html`<button class="bt" onClick=${()=>more(limit+60)}>Daha fazla göster (${limit} / ${list.length})</button>`}
     <div class="cd p-3 flex flex-col gap-2">
       <div class="font-semibold">Profil</div>
       <input

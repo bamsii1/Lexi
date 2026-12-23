@@ -354,7 +354,12 @@ const shuf = (a) => {
 };
 const lab = (c) => (c == "Irregular verbs" ? "Düzensiz Fiil" : c);
 
-export const levelWords: Word[] = entries.map(({ id, en, tr, level, pos }) => ({
+import more from "./extra.json" with {type:"json"}
+const parts={noun:"İsim",verb:"Fiil",adjective:"Sıfat",adverb:"Zarf",determiner:"Belirleyici",preposition:"Edat",conjunction:"Bağlaç",pronoun:"Zamir",interjection:"Ünlem",number:"Sayı","be-verb":"Fiil","modal auxiliary":"Yardımcı fiil","do-verb":"Fiil","have-verb":"Fiil","infinitive-to":"Mastar eki"}
+const added:Word[]=more.map(([category,en,tr,pos])=>({
+ id:'lx_'+encodeURIComponent(en.toLowerCase()),category,en,tr,note:parts[pos]||pos,source:'level',status:'new',createdAt:0
+}))
+const original: Word[] = entries.map(({ id, en, tr, level, pos }) => ({
   id,
   en,
   tr,
@@ -364,6 +369,7 @@ export const levelWords: Word[] = entries.map(({ id, en, tr, level, pos }) => ({
   status: "new",
   createdAt: 0,
 }));
+export const levelWords=[...original,...added];
 export function catalog(user: Word[], prog: Record<string, Word["status"]>) {
   const ids = new Set(user.map((w) => w.id));
   return [...base, ...levelWords.filter((w) => !ids.has("u_lexi_" + w.id))]

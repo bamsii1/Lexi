@@ -1,6 +1,6 @@
 import { useRef, useState, useMemo, useEffect } from "react";
 import { Settings } from "./settings.ts";
-import { catalog, ld } from "./words.ts";
+import { catalog, ld, levelWords } from "./words.ts";
 import { Ic, html } from "./ui.ts";
 import { LN, syncW, plan } from "./platform.ts";
 import { Cards } from "./cards.ts";
@@ -22,7 +22,14 @@ function App() {
   const [dir, setDir] = useState(s0.dir || "en");
   const [tab, setTab] = useState("cards");
   const [edit, setEdit] = useState(null);
-  const [cs, setCs] = useState(s0.cs || { f: "Tümü", q: null, pos: 0 });
+  const [cs, setCs] = useState(()=>{
+ const state=s0.cs||{f:"Tümü",q:null,pos:0}
+ if(!state.q||s0.expanded)return state
+ const groups=new Set(Array.isArray(state.f)?state.f:[state.f])
+ const known=new Set(state.q)
+ const additions=levelWords.filter(w=>w.id.startsWith('lx_')&&!known.has(w.id)&&(groups.has('Tümü')||groups.has(w.category)))
+ return {...state,q:state.q.concat(additions.map(w=>w.id))}
+});
   const [nt, setNt] = useState(
     s0.nt || { on: false, every: 3, qs: 23, qe: 8, pool: "Tümü" },
   );
@@ -36,7 +43,7 @@ function App() {
     try {
       localStorage.setItem(
         "efv1",
-        JSON.stringify({ user, prog, theme, palette, widget, dir, cs, nt, name }),
+        JSON.stringify({ expanded:true,user, prog, theme, palette, widget, dir, cs, nt, name }),
       );
     } catch (e) {}
   }, [user, prog, theme, palette, widget, dir, cs, nt, name]);

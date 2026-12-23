@@ -2,25 +2,25 @@
   <img src="public/icons/mark.png" width="72" alt="Lexi logosu">
   <h1>Lexi</h1>
   <p>İngilizce–Türkçe kelime kartları, kısa testler ve Android ana ekranında günlük tekrar.</p>
-  <p><strong>893 hazır kart</strong> · A1–C2 · 6 renk teması · Android ve web</p>
+  <p><strong>8.896 hazır kart</strong> · A1–C2 · 6 renk teması · Android ve web</p>
   <p><a href="#ilk-tur">İlk tur</a> · <a href="#android">Android</a> · <a href="#gelistirme">Geliştirme</a> · <a href="#yedek">Yedekleme</a></p>
 </div>
 
 | Kelime kartları | Çoklu kategori seçimi | Widget ayarları |
 | :---: | :---: | :---: |
-| ![İngilizce kart ve gizli Türkçe yanıt](docs/kartlar.png) | ![A1 ve A2 birlikte seçiliyken 200 kart](docs/secim.png) | ![Büyük widget ve dil yönü seçenekleri](docs/widget.png) |
+| ![İngilizce kart ve gizli Türkçe yanıt](docs/kartlar.png) | ![A1 ve B2 birlikte seçiliyken 3.371 kart](docs/secim.png) | ![Büyük widget ve dil yönü seçenekleri](docs/widget.png) |
 
 Lexi ile birden fazla seviye ve konuyu tek destede çalışabilirsin. Kartlar, testler ve ilerleme kaydı çevrimdışı çalışır. Çevrimiçi sözlük için internet gerekir.
 
 <a id="ilk-tur"></a>
 ## İlk tur
 
-1. **Kartlar** ekranında **Tüm kelimeler** düğmesine dokun. Örneğin A1 ve A2’yi seçip **Uygula** ile 200 kartlık bir deste oluştur.
+1. **Kartlar** ekranında **Tüm kelimeler** düğmesine dokun. Örneğin A1 ve A2’yi seçip **Uygula** ile 2.045 kartlık bir deste oluştur.
 2. Anlamı hatırlamaya çalış. İpucu için ampule, yanıtı görmek için puslu metne dokun.
 3. Bildiğin kartı sağa kaydır. Sola kaydırdığın kart aynı turda tekrar karşına çıkar.
 4. **Test** sekmesinde **Tekrar listem** seçeneğiyle zorlandığın kelimelerden en fazla 10 soruluk bir test başlat.
 
-600 kart altı seviyeye eşit dağıtılmıştır. Seviye etiketleri yaklaşık çalışma düzeyini gösterir. Diğer 293 kart konu listelerini ve 78 düzensiz fiili içerir. Aynı kelime farklı anlam veya çekimlerle birden fazla kartta bulunabilir.
+8.603 kart altı seviyeye ayrılmıştır. Seviye etiketleri yaklaşık çalışma düzeyini gösterir. Diğer 293 kart konu listelerini ve 78 düzensiz fiili içerir. Aynı kelime farklı anlam veya çekimlerle birden fazla kartta bulunabilir.
 
 <a id="android"></a>
 ## Android
@@ -68,7 +68,7 @@ bash gradlew assembleDebug
 
 | Konum | İçerik |
 | --- | --- |
-| `src/words.ts`, `src/levels.ts` | Kartlar, sabit kimlikler ve filtreler |
+| `src/words.ts`, `src/levels.ts`, `src/extra.json` | Kartlar, sabit kimlikler ve filtreler |
 | `src/cards.ts`, `src/categories.ts`, `src/quiz.ts` | Çalışma akışı ve testler |
 | `src/settings.ts`, `src/style.css` | Temalar ve widget önizlemesi |
 | `src/platform.ts`, `src/notifications.ts` | Bildirim planı ve Android bağlantısı |
@@ -80,3 +80,15 @@ bash gradlew assembleDebug
 İlerleme ve tercihler cihazda `efv1` anahtarıyla saklanır. Uygulamayı kaldırmadan veya tarayıcı verilerini temizlemeden önce **Kütüphane → Dışa Aktar** ile kişisel kartlarını ve ilerlemeni JSON olarak kaydet. Geri yüklemek için JSON metnini aynı bölümdeki alana yapıştırıp **İçe Aktar** düğmesine dokun. Tema ve widget tercihleri bu yedeğe dahil değildir.
 
 Sözlükte aranan kelime [Free Dictionary API](https://dictionaryapi.dev/) hizmetine gönderilir. Yerleşik kartlarla çalışmak için hesap gerekmez.
+
+## Kelime havuzu ve atıflar
+
+| Seviye | A1 | A2 | B1 | B2 | C1 | C2 |
+|---|---:|---:|---:|---:|---:|---:|
+| Kart | 881 | 1.164 | 2.117 | 2.490 | 988 | 963 |
+
+Ek 8.003 kayıt (`src/extra.json`) [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) lisansıyla paylaşılmıştır. Seviye, İngilizce ifade, Türkçe karşılık ve tür sırasıyla saklanır. Mevcut kartlar öncelikli tutularak yazım tekrarları çıkarıldı, bazı anlamlar kısaltıldı ve C2 için Türkçe karşılıklar hazırlandı. Yeni çeviriler bağımsız dil uzmanı denetiminden geçmedi.
+
+- A1–C1 Türkçe verileri [recepyagmur / EnglishPractice](https://github.com/recepyagmur/EnglishPractice/tree/main/app/content/vocab) listelerinden uyarlandı. Kaynaklar arasında [İngilizce](https://en.wiktionary.org/) ve [Türkçe](https://tr.wiktionary.org/) Vikisözlük katkıcıları, [Kaikki](https://kaikki.org/) ve Wiktextract yer alır.
+- A1–B2 düzeyleri [The CEFR-J Wordlist Version 1.5](https://github.com/openlanguageprofiles/olp-en-cefrj), Yukio Tono, Tokyo University of Foreign Studies, Tono Laboratory.
+- C1–C2 düzeyleri [Octanove Vocabulary Profile C1/C2 1.0](https://github.com/openlanguageprofiles/olp-en-cefrj), Octanove Labs, CC BY-SA 4.0.

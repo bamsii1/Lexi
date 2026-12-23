@@ -34,6 +34,7 @@ export function Settings({
  <h3>Görünüm</h3><div class="modes">${["light", "dark"].map((t) => html`<button key=${t} aria-pressed=${theme === t} onClick=${() => setTheme(t)}><${Ic} n=${t === "dark" ? "moon" : "sun"} s=${17}/>${t === "dark" ? "Koyu" : "Açık"}</button>`)}</div>
  <h3>Renk teması</h3><div class="tiers">${colors.map(([id, name, c]) => html`<button key=${id} class="swatch" aria-pressed=${palette === id} onClick=${() => setPalette(id)}><i style=${{ background: c }}>${palette === id ? "✓" : ""}</i>${name}</button>`)}</div>
  <button class="bt alerts" onClick=${notify}><${Ic} n="bell" s=${19}/>Bildirim ayarları<span>›</span></button>
+ <details class="text-sm p-3"><summary>Kelime kaynakları</summary><p>Ek liste CC BY-SA 4.0 • EnglishPractice (recepyagmur), CEFR-J Wordlist 1.5 (Yukio Tono), Octanove Labs C1/C2 1.0, Vikisözlük katkıcıları. Anlamlar kısaltıldı ve C2 çevirileri eklendi. Seviyeler yaklaşık çalışma etiketleridir.</p><a href="https://github.com/recepyagmur/EnglishPractice/tree/main/app/content/vocab">Kaynak</a> · <a href="https://github.com/openlanguageprofiles/olp-en-cefrj">Seviyeler</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">Lisans</a></details>
  `} </div><div class="applybar"><button class="bt pr" onClick=${close}>Tamam</button></div></section></dialog></div>`;
 }
 

@@ -12,5 +12,5 @@ cp native/res/values/*.xml $D/res/values/
 python3 native/patch_manifest.py
 mkdir -p android/app/src/main/res/drawable
 cp extra/ic_stat_lexi.png android/app/src/main/res/drawable/ic_stat_lexi.png
-sed -i 's/versionCode [123456789]$/versionCode 10/;s/versionName "[123456789][.0]*"/versionName "10.0.0"/' android/app/build.gradle
+sed -i 's/versionCode [0-9]*$/versionCode 11/;s/versionName "[123456789][.0]*"/versionName "11.0.0"/' android/app/build.gradle
 npx cap sync android

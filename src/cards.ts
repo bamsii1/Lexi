@@ -114,14 +114,14 @@ function Top({ w, dir, reg, onSwipe }) {
     >
       <div
         class="font-bold break-words"
-        style=${{ fontSize: front.length > 16 ? "1.9rem" : "2.6rem", lineHeight: 1.1 }}
+        style=${{ fontSize: front.length>28?"1.42rem":front.length > 16 ? "1.9rem" : "2.6rem", lineHeight: 1.1 }}
       >
         ${front}
       </div>
       <div
         data-blur
         class=${"bl text-2xl font-semibold " + (rev ? "sh" : "")}
-        style=${{ color: "var(--ac)" }}
+        style=${{ color: "var(--ac)",fontSize:back.length>27?"1.15rem":undefined,overflowWrap:"anywhere" }}
       >
         ${back}
       </div>
