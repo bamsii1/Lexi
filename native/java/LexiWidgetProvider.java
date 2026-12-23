@@ -14,6 +14,7 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.Random;
+import android.graphics.*;
 
 public class LexiWidgetProvider extends AppWidgetProvider {
     static final String PREFS = "lexi_widget";
@@ -39,7 +40,7 @@ public class LexiWidgetProvider extends AppWidgetProvider {
         super.onDeleted(context, ids);
         SharedPreferences.Editor e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
         for (int id : ids) {
-            e.remove("last_" + id);
+            e.remove("shown_"+id); e.remove("last_" + id);
             e.remove("cur_" + id);
         }
         e.apply();
@@ -48,9 +49,27 @@ public class LexiWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (intent != null && ACTION_NEXT.equals(intent.getAction())) {
-            refreshAll(context);
-        }
+        if(intent==null)return;
+        boolean next=ACTION_NEXT.equals(intent.getAction());
+        if(!next && !ACTION_SHOW.equals(intent.getAction()))return;
+        int id=intent.getIntExtra("widgetId",-1);
+        if(id<0)return;
+        SharedPreferences prefs=context.getSharedPreferences(PREFS,Context.MODE_PRIVATE);
+        prefs.edit().putBoolean("shown_"+id,!next && !prefs.getBoolean("shown_"+id,false)).apply();
+        update(context,AppWidgetManager.getInstance(context),id,next);
+    }
+
+    static final String ACTION_SHOW="com.efwords.app.WIDGET_SHOW";
+    static Bitmap mist(String answer,int color){
+        Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(color);
+        paint.setTextSize(42f);
+        paint.setMaskFilter(new BlurMaskFilter(10f,BlurMaskFilter.Blur.NORMAL));
+        int width=Math.max(60,Math.min(840,Math.round(paint.measureText(answer))+24));
+        Bitmap image=Bitmap.createBitmap(width,68,Bitmap.Config.ARGB_8888);
+        image.setDensity(Bitmap.DENSITY_NONE);
+        new Canvas(image).drawText(answer,10f,47f,paint);
+        return image;
     }
 
     static void refreshAll(Context context) {
@@ -122,8 +141,27 @@ public class LexiWidgetProvider extends AppWidgetProvider {
 
         int layout = pickLayout(manager, id);
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
-        v.setTextViewText(R.id.w_en, en);
-        v.setTextViewText(R.id.w_tr, tr);
+        int bg=R.drawable.w_mor, color=Color.parseColor("#bf9fff");
+        switch(p.getString("shade","mor")){
+            case "mavi": bg=R.drawable.w_mavi; color=Color.parseColor("#83c5ff"); break;
+            case "siyah": bg=R.drawable.w_siyah; color=Color.parseColor("#dedede"); break;
+            case "yesil": bg=R.drawable.w_yesil; color=Color.parseColor("#75e3c1"); break;
+            case "mercan": bg=R.drawable.w_mercan; color=Color.parseColor("#ffa192"); break;
+            case "pembe": bg=R.drawable.w_pembe; color=Color.parseColor("#ff9acb"); break;
+        }
+        v.setInt(R.id.root,"setBackgroundResource",bg);
+        v.setInt(R.id.w_next,"setColorFilter",color);
+        boolean ready=!p.getString("cur_"+id,"").isEmpty();
+        boolean reverse=ready && "tr".equals(p.getString("direction","en"));
+        boolean hide=ready && p.getBoolean("blur",true) && !p.getBoolean("shown_"+id,false);
+        String answer=reverse?en:tr;
+        v.setTextViewText(R.id.w_en,reverse?tr:en);
+        v.setTextViewText(R.id.w_tr,hide?"":answer);
+        v.setTextColor(R.id.w_tr,color);
+        v.setViewVisibility(R.id.w_tr,hide?View.GONE:View.VISIBLE);
+        v.setViewVisibility(R.id.mist,hide?View.VISIBLE:View.GONE);
+        if(hide)v.setImageViewBitmap(R.id.mist,mist(answer,color));
+        if(hide && reverse)note="";
         v.setTextViewText(R.id.w_note, note);
         boolean showNote = layout == R.layout.widget_lexi && !note.isEmpty();
         v.setViewVisibility(R.id.w_note, showNote ? View.VISIBLE : View.GONE);
@@ -133,8 +171,12 @@ public class LexiWidgetProvider extends AppWidgetProvider {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
         Intent next = new Intent(c, LexiWidgetProvider.class);
-        next.setAction(ACTION_NEXT);
-        v.setOnClickPendingIntent(R.id.w_next, PendingIntent.getBroadcast(c, 0, next, flags));
+        next.setAction(ACTION_NEXT).putExtra("widgetId",id);
+        Intent toggle=new Intent(c,LexiWidgetProvider.class).setAction(ACTION_SHOW).putExtra("widgetId",id);
+        PendingIntent tap=PendingIntent.getBroadcast(c,id,toggle,flags);
+        v.setOnClickPendingIntent(R.id.mist,tap);
+        v.setOnClickPendingIntent(R.id.w_tr,p.getBoolean("blur",true)?tap:null);
+        v.setOnClickPendingIntent(R.id.w_next, PendingIntent.getBroadcast(c, id, next, flags));
 
         Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (open != null) {
